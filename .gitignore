@@ -15,11 +15,8 @@ installateur/Output/
 models/*
 !models/.gitkeep
 !models/metrics.json
-data/*
-!data/.gitkeep
-!data/.gitignore
-!data/*.dvc
-!data/sample_reviews.csv
+data/demo_reviews.csv
+data/prepared/
 mlruns/
 mlflow.db
 
