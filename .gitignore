@@ -17,6 +17,8 @@ models/*
 !models/metrics.json
 data/*
 !data/.gitkeep
+!data/.gitignore
+!data/*.dvc
 !data/sample_reviews.csv
 mlruns/
 mlflow.db
