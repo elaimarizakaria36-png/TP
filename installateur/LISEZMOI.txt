@@ -1,0 +1,24 @@
+﻿sentiment-app - mode d'emploi
+==============================
+
+Ouvrez un nouveau terminal après l'installation, puis utilisez la commande
+sentiment :
+
+  sentiment --version
+  sentiment "Livraison rapide, très satisfait"
+  sentiment --json "Colis abîmé, service client injoignable"
+
+Le dossier d'installation contient son propre Python et ses dépendances.
+Aucun Python préinstallé ni accès Internet n'est nécessaire pour utiliser
+l'application.
+
+Pour afficher l'aide, exécutez :
+
+  sentiment --help
+
+Si la commande sentiment est introuvable, ouvrez un nouveau terminal. Si le
+problème persiste, relancez l'installation et laissez cochée l'option d'ajout
+au PATH de l'utilisateur.
+
+L'application peut être supprimée depuis Paramètres > Applications ou avec
+le raccourci Désinstaller du menu Démarrer.
