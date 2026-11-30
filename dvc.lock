@@ -1,0 +1,23 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: python src/prepare.py
+    deps:
+    - path: data/demo_reviews.csv
+      hash: md5
+      md5: 02c2fbc7fef4364deeac586f9ce2a814
+      size: 24721
+    - path: src/prepare.py
+      hash: md5
+      md5: 3794fa1bf378bdbb4043dd874b23fb98
+      size: 2466
+    params:
+      params.yaml:
+        prepare.seed: 42
+        prepare.test_size: 0.25
+    outs:
+    - path: data/prepared
+      hash: md5
+      md5: e82f3aa926416f6bef2213009423af0d.dir
+      size: 18631
+      nfiles: 2
