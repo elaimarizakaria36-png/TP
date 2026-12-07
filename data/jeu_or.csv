@@ -1,0 +1,21 @@
+text,attendu,difficulte,erreur_connue
+"Article conforme à la description, très bonne qualité",POSITIVE,,
+"Très satisfait de mon achat, livraison ultra rapide",POSITIVE,,
+"Emballage impeccable et produit au top",POSITIVE,,
+"Tout est arrivé en bon état, je commanderai à nouveau",POSITIVE,,
+"Pas déçu du tout, je recommande sans hésiter",POSITIVE,négation,
+"Fonctionne très bien, conforme à mes attentes",POSITIVE,,
+"Excellente qualité sonore et finition soignée",POSITIVE,,
+"Rapport qualité prix imbattable, livraison rapide",POSITIVE,,
+"Livraison en avance et produit impeccable",POSITIVE,,
+"Ce n est pas un produit cassé, aucun souci rencontré",POSITIVE,négation,négation complexe non captée par le modèle TF-IDF
+"Produit défectueux au bout de deux jours, très déçu",NEGATIVE,,
+"Service client catastrophique, aucun remboursement",NEGATIVE,,
+"Ne fonctionne pas du tout, à fuir absolument",NEGATIVE,,
+"Colis jamais reçu et aucune réponse du support",NEGATIVE,,
+"Très mauvaise qualité, plastique fragile et cassé",NEGATIVE,,
+"Publicité mensongère, l article ne correspond pas du tout",NEGATIVE,,
+"Arrivé cassé, bravo le transporteur",NEGATIVE,ironie,
+"Bof, le son est bon mais l autonomie est minable",NEGATIVE,avis mitigé,
+"Ce film est une véritable perte de temps et d argent",NEGATIVE,autre domaine,
+"Un service impeccable et une livraison en avance pour un produit inutilisable",NEGATIVE,ironie,ironie avec accumulation de termes positifs
