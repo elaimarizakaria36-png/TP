@@ -4,6 +4,7 @@ Lancer : uvicorn api.main:app --reload
 Doc    : http://localhost:8000/docs
 """
 import logging
+import os
 from contextlib import asynccontextmanager
 from typing import AsyncIterator
 
@@ -13,7 +14,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from api.model import SentimentClassifier, load_model
 from api.schemas import HealthResponse, PredictRequest, PredictResponse
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+logging.basicConfig(
+    level=os.getenv("UVICORN_LOG_LEVEL", "INFO").upper(),
+    format="%(asctime)s %(levelname)s %(message)s",
+)
 logger = logging.getLogger("sentiment_api")
 
 

@@ -1,19 +1,63 @@
 """Raccord entre l'API et le modèle entraîné au TP2.
 
-L'API n'entraîne rien et ne connaît pas scikit-learn : elle appelle la fonction
-predict() de src/predict.py, qui charge models/sentiment.joblib une seule fois.
+L'API lit le chemin du modèle depuis la variable d'environnement MODEL_PATH
+(ou utilise models/sentiment.joblib par défaut) et charge le modèle une seule fois.
 """
+import logging
+import os
 import sys
+from functools import lru_cache
 from pathlib import Path
-from typing import Literal, TypedDict
+from typing import Any, Literal, TypedDict
+
+import joblib
 
 RACINE = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(RACINE / "src"))
-# Import follows the path setup so the TP2 module is available from both the API and CLI.
-import predict as predict_module  # noqa: E402
+logger = logging.getLogger("uvicorn.error")
+MODEL_PATH = Path(os.getenv("MODEL_PATH", str(RACINE / "models" / "sentiment.joblib")))
 
-charger_modele = predict_module.charger_modele
-_predict = predict_module.predict
+_predict_module: Any = None
+if (RACINE / "src" / "predict.py").is_file():
+    sys.path.insert(0, str(RACINE / "src"))
+    import predict as _imported_predict  # noqa: E402
+
+    _predict_module = _imported_predict
+
+predict_module = _predict_module
+
+
+@lru_cache(maxsize=1)
+def _charger_local(chemin_str: str) -> Any:
+    chemin = Path(chemin_str)
+    if not chemin.exists():
+        raise FileNotFoundError(f"{chemin} absent : lancez python src/train.py ou montez /models")
+    return joblib.load(chemin)
+
+
+def charger_modele() -> Any:
+    """Charge le pipeline depuis MODEL_PATH (ou src/predict.py en local)."""
+    env_path = os.getenv("MODEL_PATH")
+    if predict_module is not None and not env_path:
+        return predict_module.charger_modele()
+    chemin = Path(env_path) if env_path else MODEL_PATH
+    return _charger_local(str(chemin))
+
+
+def _predict_avec_env(texte: str) -> dict[str, Any]:
+    if not isinstance(texte, str) or not texte.strip():
+        raise ValueError("texte vide")
+    env_path = os.getenv("MODEL_PATH")
+    if predict_module is not None and not env_path:
+        return dict(predict_module.predict(texte))
+    chemin = Path(env_path) if env_path else MODEL_PATH
+    pipeline = _charger_local(str(chemin))
+    etiquette = str(pipeline.predict([texte])[0])
+    score = float(pipeline.predict_proba([texte]).max())
+    return {"label": etiquette, "score": round(score, 4)}
+
+
+_predict = _predict_avec_env
+
 
 Label = Literal["POSITIVE", "NEGATIVE", "INDETERMINE"]
 LABELS: dict[str, Literal["POSITIVE", "NEGATIVE"]] = {
@@ -34,8 +78,18 @@ class SentimentClassifier:
 
     model_name = "tfidf-logreg (TP2, models/sentiment.joblib)"
 
-    def __init__(self) -> None:
-        model = charger_modele()
+    def __init__(self, path: Path | None = None) -> None:
+        env_path = os.getenv("MODEL_PATH")
+        if path is not None:
+            model = _charger_local(str(path))
+            chemin = path
+        elif env_path:
+            chemin = Path(env_path)
+            model = _charger_local(str(chemin))
+        else:
+            chemin = MODEL_PATH
+            model = charger_modele()
+        logger.info("Modèle chargé depuis %s", chemin)
         classes = set(model.named_steps["clf"].classes_)
         if classes != set(LABELS):
             raise ValueError(
@@ -55,6 +109,6 @@ class SentimentClassifier:
         return {"label": prediction_label, "score": result["score"], "text": text[:100]}
 
 
-def load_model() -> SentimentClassifier:
-    """Construit le classifier (le cache de chargement est dans src/predict.py)."""
-    return SentimentClassifier()
+def load_model(path: Path | None = None) -> SentimentClassifier:
+    """Construit le classifier avec chemin configurable via MODEL_PATH."""
+    return SentimentClassifier(path=path)

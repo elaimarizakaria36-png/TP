@@ -25,14 +25,14 @@ def test_modele_absent_refuse_le_demarrage(monkeypatch, tmp_path) -> None:
     from api import model as api_model
     from api.main import app
 
-    api_model.charger_modele.cache_clear()
+    api_model.predict_module.charger_modele.cache_clear()
     monkeypatch.setattr(api_model.predict_module, "MODELE", tmp_path / "absent.joblib")
     try:
         with pytest.raises(FileNotFoundError, match="sentiment.joblib absent"):
             with TestClient(app):
                 pass
     finally:
-        api_model.charger_modele.cache_clear()
+        api_model.predict_module.charger_modele.cache_clear()
 
 
 def test_modele_non_charge_repond_503(monkeypatch) -> None:
