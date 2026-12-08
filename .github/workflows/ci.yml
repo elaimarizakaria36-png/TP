@@ -8,7 +8,7 @@ jobs:
         with: { fetch-depth: 0 }
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
-      - run: python -m venv .venv && . .venv/bin/activate && pip install pandas scikit-learn joblib pytest httpx requests fastapi uvicorn pydantic
+      - run: python -m venv .venv && . .venv/bin/activate && pip install pandas scikit-learn joblib pytest httpx requests fastapi uvicorn pydantic "streamlit==1.39.*"
       - name: Modèle de démonstration, pour les tests de l'API (TP3)
         run: . .venv/bin/activate && python src/make_demo.py && python src/train.py
       - name: Outils de qualité (TP4)
