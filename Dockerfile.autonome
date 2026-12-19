@@ -1,0 +1,4 @@
+# Extension TP6 : image autonome qui embarque le modèle (aucun volume nécessaire).
+# Construction : docker build -f Dockerfile.autonome -t sentiment-api:autonome .
+FROM sentiment-api:tp6
+COPY --chown=appuser:appuser models/sentiment.joblib /models/sentiment.joblib
